@@ -5028,6 +5028,9 @@
                 <button data-editer-membre="${m.id}" class="btn-editer-dossier px-2.5 py-1 bg-panneauSous hover:bg-bordureTactique border border-bordureLueur text-xs font-terminal text-gray-200 rounded flex items-center gap-1.5 transition touch-target">
                   ✏ Modifier Dossier
                 </button>
+                <button data-reinit-membre="${m.id}" class="btn-reinit-membre px-2.5 py-1 bg-red-950/40 hover:bg-red-900/60 border border-red-500/60 text-red-300 text-xs font-terminal rounded touch-target">
+                  ♻️ Réinitialiser le personnage
+                </button>
               </div>
             ` : ''}
           `;
@@ -5066,6 +5069,12 @@
         document.querySelectorAll('.btn-reset-mdp-membre').forEach(btn => {
           btn.addEventListener('click', () => {
             ouvrirFicheResetMdp(btn.getAttribute('data-reset-mdp-membre'));
+          });
+        });
+
+        document.querySelectorAll('.btn-reinit-membre').forEach(btn => {
+          btn.addEventListener('click', () => {
+            reinitialiserPersonnage(btn.getAttribute('data-reinit-membre'));
           });
         });
 
@@ -5509,6 +5518,53 @@
         fermerBoite('boite-modifier-dossier');
         AudioTactique.succes();
         afficherVueEffectif();
+      }
+
+      // Remet un personnage à zéro (nouveau joueur sur le rôle) : date d'incorporation = aujourd'hui,
+      // dossier, PDS, blâmes, absences et médailles effacés. Nom, grade, équipement et mot de passe restent.
+      function reinitialiserPersonnage(id) {
+        if (etat.operateurConnecte !== 'hunter' || etat.estCompteBOS) return;
+        const m = etat.operateurs[id];
+        if (!m) return;
+
+        afficherBoiteConfirmation(
+          `RÉINITIALISER ${String(m.nom || id).toUpperCase()}`,
+          `Action définitive. Pour ${m.nom || id} : la date d'incorporation repasse à aujourd'hui (${dateAujourdhuiCivil()}), et les notes, l'ID Steam, l'ID Discord, le compteur et l'historique des PDS, les blâmes, les absences et toutes les médailles sont effacés. Le nom, le grade, l'équipement et le mot de passe ne changent pas.`,
+          async () => {
+            const patch = {
+              dateEntree: dateAujourdhuiCivil(),
+              notes: '',
+              steamId64: '',
+              discord: '',
+              compteurSemaine: 0,
+              pdsEffectuees: {},
+              strikesPDS: 0,
+              avertissementPds: null,
+              blames: 0,
+              blamesHistorique: [],
+              dernierBlameVu: 0,
+              estAbsent: false,
+              detailsAbsence: { debut: '', fin: '', motif: '' },
+              absencePlanifiee: null,
+              medailles: {}
+            };
+
+            if (estConnecteFirestore) {
+              try {
+                await updateDoc(doc(baseDeDonnees, 'operateurs', id), patch);
+              } catch (err) {
+                console.warn("Réinitialisation du personnage :", err);
+                AudioTactique.alerte();
+                afficherNotificationTactique("Échec de la réinitialisation : rien n'a été modifié.");
+                return;
+              }
+            }
+
+            Object.assign(m, patch);
+            afficherNotificationTactique(`${m.nom || id} a été réinitialisé.`);
+            afficherVueEffectif();
+          }
+        );
       }
 
       async function executerReglageQuota(e) {
