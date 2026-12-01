@@ -1846,18 +1846,25 @@
 
       // ==================== MÉDAILLES ====================
       const MEDAILLES = [
-        { id: 'commandement',  cat: 'escouade', lib: "Médaille du Commandement",   couleur: '#fbbf24' },
-        { id: 'veteran',       cat: 'escouade', lib: "Médaille du Vétéran",        couleur: '#fbbf24' },
-        { id: 'excellence',    cat: 'escouade', lib: "Médaille de l'Excellence",   couleur: '#fbbf24' },
-        { id: 'tireur-elite',  cat: 'escouade', lib: "Médaille du Tireur d'Élite", couleur: '#fbbf24' },
-        { id: 'soldat-elite',  cat: 'escouade', lib: "Médaille du Soldat d'Élite", couleur: '#fbbf24' },
-        { id: 'survivant',     cat: 'escouade', lib: "Médaille du Survivant",      couleur: '#fbbf24' },
-        { id: 'sauveur',       cat: 'escouade', lib: "Médaille du Sauveur",        couleur: '#fbbf24' },
-        { id: 'bos-honneur',       cat: 'bos', lib: "[B.O.S] Croix d'Honneur de la B.O.S",              couleur: '#facc15' },
-        { id: 'bos-fraternite',    cat: 'bos', lib: "[B.O.S] Croix de la Fraternité",                   couleur: '#c2410c' },
-        { id: 'bos-renseignement', cat: 'bos', lib: "[B.O.S] Médaille du Renseignement",                couleur: '#f472b6' },
-        { id: 'bos-agent',         cat: 'bos', lib: "[B.O.S] Médaille de l'Agent de Terrain",           couleur: '#a78bfa' },
-        { id: 'bos-veteran-fs',    cat: 'bos', lib: "[B.O.S] Médaille du Vétéran des Forces Spéciales", couleur: '#60a5fa' }
+        { id: 'supreme-service', cat: 'escouade', lib: "Médaille du Suprême Service Rendu", couleur: '#fbbf24' },
+        { id: 'commandement', cat: 'escouade', lib: "Médaille du Commandement", couleur: '#fbbf24' },
+        { id: 'veteran', cat: 'escouade', lib: "Médaille du Vétéran", couleur: '#fbbf24' },
+        { id: 'arc-trooper', cat: 'escouade', lib: "Médaille de l'ARC Trooper", couleur: '#fbbf24' },
+        { id: 'excellence', cat: 'escouade', lib: "Médaille de l'Excellence", couleur: '#fbbf24' },
+        { id: 'tireur-elite', cat: 'escouade', lib: "Médaille du Tireur d'Élite", couleur: '#fbbf24' },
+        { id: 'soldat-elite', cat: 'escouade', lib: "Médaille du Soldat d'Élite", couleur: '#fbbf24' },
+        { id: 'survivant', cat: 'escouade', lib: "Médaille du Survivant", couleur: '#fbbf24' },
+        { id: 'sauveur', cat: 'escouade', lib: "Médaille du Sauveur", couleur: '#fbbf24' },
+        { id: 'honneur', cat: 'escouade', lib: "Médaille de l'Honneur", couleur: '#fbbf24' },
+        { id: 'instructeur', cat: 'escouade', lib: "Médaille de l'Instructeur", couleur: '#fbbf24' },
+        { id: 'rancor', cat: 'escouade', lib: "Médaille du Rancor", couleur: '#f1f5f9' },
+        { id: 'aiwha', cat: 'escouade', lib: "Médaille de l'Aiwha", couleur: '#fbbf24' },
+        { id: 'bos-honneur', cat: 'bos', lib: "[B.O.S] Croix d'Honneur de la B.O.S", couleur: '#facc15' },
+        { id: 'bos-muunilinst', cat: 'bos', lib: "[B.O.S] L'Ordre des Dix de Muunilinst", couleur: '#22d3ee' },
+        { id: 'bos-fraternite', cat: 'bos', lib: "[B.O.S] Croix de la Fraternité", couleur: '#c2410c' },
+        { id: 'bos-renseignement', cat: 'bos', lib: "[B.O.S] Médaille du Renseignement", couleur: '#f472b6' },
+        { id: 'bos-agent', cat: 'bos', lib: "[B.O.S] Médaille de l'Agent de Terrain", couleur: '#a78bfa' },
+        { id: 'bos-veteran-fs', cat: 'bos', lib: "[B.O.S] Médaille du Vétéran des Forces Spéciales", couleur: '#60a5fa' }
       ];
       // Médailles présentes uniquement dans le formulaire de candidature (candidature.html), pour l'affichage de la fiche candidat
       const LIBELLES_MEDAILLES_CANDIDATURE = {
@@ -1931,7 +1938,7 @@
         // Mise à jour locale uniquement si Firestore n'a pas pris le relais
         if (!ecrit) { m.medailles = { ...(m.medailles || {}), [idMedaille]: valeur }; }
         AudioTactique.succes();
-        if (attribuer && webhooksDiscord.medailles && confirm(`Envoyer l'annonce Discord pour la médaille « ${def.nom} » attribuée à ${m.nom} ?`)) {
+        if (attribuer && webhooksDiscord.medailles && confirm(`Envoyer l'annonce Discord pour la médaille « ${def.lib} » attribuée à ${m.nom} ?`)) {
           discordMedaille(m, def);
         }
         afficherVitrineMedailles();
